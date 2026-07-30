@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markdown 搜索</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">Markdown 搜索</div>
+        <div class="root-row">
+          <input id="rootInput" class="root-input" type="text" readonly placeholder="扫描目录" />
+          <button id="pickBtn" class="btn" title="选择其他文件夹">选择文件夹</button>
+          <button id="rescanBtn" class="btn" title="重新扫描当前目录">重新扫描</button>
+          <span id="scanStatus" class="scan-status"></span>
+        </div>
+      </header>
+
+      <section class="toolbar">
+        <input
+          id="queryInput"
+          class="query-input"
+          type="text"
+          list="historyData"
+          placeholder="输入搜索内容，回车或自动搜索…"
+          autocomplete="off"
+        />
+        <datalist id="historyData"></datalist>
+        <select id="modeSelect" class="mode-select" title="搜索模式">
+          <option value="exact">精确</option>
+          <option value="fuzzy">模糊</option>
+          <option value="regex">正则</option>
+          <option value="filename">文件名</option>
+        </select>
+        <label class="case-toggle" title="区分大小写">
+          <input id="caseChk" type="checkbox" /> 区分大小写
+        </label>
+        <button id="historyBtn" class="btn" title="搜索历史">历史</button>
+        <button id="excludeBtn" class="btn" title="自定义排除目录">排除目录</button>
+        <button id="replaceBtn" class="btn" title="跨文件替换">替换</button>
+        <div class="export-wrap">
+          <button id="exportBtn" class="btn" title="导出结果">导出</button>
+          <div id="exportMenu" class="menu hidden">
+            <div data-fmt="csv">CSV</div>
+            <div data-fmt="json">JSON</div>
+            <div data-fmt="md">Markdown</div>
+          </div>
+        </div>
+        <span id="resultStatus" class="result-status"></span>
+      </section>
+
+      <!-- 搜索历史下拉 -->
+      <div id="historyPanel" class="dropdown hidden">
+        <div class="dropdown-head">
+          <span>搜索历史</span>
+          <button id="historyClear" class="link">清空</button>
+        </div>
+        <div id="historyList" class="dropdown-list"></div>
+      </div>
+
+      <main class="main">
+        <div id="results" class="results"></div>
+        <div id="splitter" class="splitter" title="拖拽调整左右宽度"></div>
+        <div class="preview-pane">
+          <div class="preview-bar">
+            <span id="previewTitle" class="preview-title"></span>
+            <button id="openBtn" class="btn" disabled>打开文件</button>
+          </div>
+          <div id="preview" class="preview markdown-body"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 排除目录弹窗 -->
+    <div id="excludeModal" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-title">自定义排除目录</div>
+        <p class="modal-hint">
+          每行一个目录名（按 basename 匹配，扫描时跳过）。默认已排除 .git、node_modules、target、dist、build 等。
+        </p>
+        <textarea id="excludeInput" class="exclude-textarea" rows="9" spellcheck="false"></textarea>
+        <div class="modal-actions">
+          <button id="excludeCancel" class="btn">取消</button>
+          <button id="excludeSave" class="btn primary">保存并重新扫描</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 跨文件替换弹窗 -->
+    <div id="replaceModal" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-title">跨文件替换</div>
+        <div class="field">
+          <label>查找（按当前模式）</label>
+          <input id="repQuery" class="query-input" type="text" placeholder="要查找的内容" />
+        </div>
+        <div class="field">
+          <label>替换为</label>
+          <input id="repReplace" class="query-input" type="text" placeholder="替换后的内容" />
+        </div>
+        <div class="field field-inline">
+          <label>模式</label>
+          <select id="repMode" class="mode-select">
+            <option value="exact">精确</option>
+            <option value="regex">正则</option>
+          </select>
+          <label class="case-toggle">
+            <input id="repCase" type="checkbox" /> 区分大小写
+          </label>
+        </div>
+        <p class="modal-hint">
+          替换前会自动备份原文件为 <code>原名.mdsearch.bak</code>。建议先「预览」确认影响范围。
+        </p>
+        <div id="repPreview" class="rep-preview"></div>
+        <div class="modal-actions">
+          <button id="repPreviewBtn" class="btn">预览</button>
+          <button id="repApplyBtn" class="btn primary" disabled>应用替换</button>
+          <button id="repCancel" class="btn">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
