@@ -27,10 +27,6 @@ pub struct SearchResult {
     pub elapsed_ms: u64,
 }
 
-fn file_name_of(path: &str) -> String {
-    path.rsplit('/').next().unwrap_or(path).to_string()
-}
-
 /// 精确匹配：返回命中字符区间。
 fn line_ranges_exact(line: &str, query: &str, case_sensitive: bool) -> Vec<(usize, usize)> {
     if query.is_empty() {

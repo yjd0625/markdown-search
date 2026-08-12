@@ -144,6 +144,13 @@ pub fn open_file(path: String) -> Result<(), String> {
 /// 返回 exe 所在目录，作为默认扫描根目录。
 #[tauri::command]
 pub fn get_default_root() -> String {
+    // AppImage 下 current_exe() 指向挂载目录内的包装路径，
+    // 应改用 APPIMAGE 环境变量指向用户实际放置的 AppImage 文件位置。
+    if let Ok(appimage) = std::env::var("APPIMAGE") {
+        if let Some(parent) = Path::new(&appimage).parent() {
+            return parent.to_string_lossy().into_owned();
+        }
+    }
     std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(|p| p.to_string_lossy().into_owned()))

@@ -21,3 +21,12 @@ regex = "1"
 walkdir = "2"
 encoding_rs = "0.8"
 rusqlite = { version = "0.31", features = ["bundled"] }
+
+# 体积优化（Tauri 官方推荐）：减小最终 exe。改动后需重跑 `npm run tauri build`。
+# lto=true 会让首次编译更慢（可能 15~25 分钟），但产物更小。
+[profile.release]
+opt-level = "z"        # 体积优先的优化级别（比默认 "3" 更小）
+lto = true             # 链接时优化，跨 crate 去重/内联，显著减体积
+codegen-units = 1     # 配合 lto，单代码生成单元进一步减体积
+panic = "abort"       # 去掉 unwind 展开表，减体积（Tauri 应用通常安全）
+strip = true          # 剥离符号信息

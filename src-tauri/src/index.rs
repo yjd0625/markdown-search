@@ -9,12 +9,12 @@ use walkdir::WalkDir;
 use crate::scanner::{decode_bytes, is_markdown, should_skip};
 use crate::state::AppState;
 
-/// 单条文件记录（来自 files 表）。
+/// 单条文件记录（来自 files 表）。仅含定位所需的 id/path/name；
+/// 正文内容按需经 `get_content` 单独读取，不在此结构体里携带。
 pub struct FileRecord {
     pub id: i64,
     pub path: String,
     pub name: String,
-    pub content: String,
 }
 
 /// 创建内存数据库并建表：
@@ -249,13 +249,12 @@ pub fn get_content(conn: &Connection, id: i64) -> Option<String> {
 /// 全量文件列表（回退扫描用）。
 pub fn all_files(conn: &Connection) -> Vec<FileRecord> {
     let mut out = Vec::new();
-    if let Ok(mut stmt) = conn.prepare("SELECT id, path, name, content FROM files") {
+    if let Ok(mut stmt) = conn.prepare("SELECT id, path, name FROM files") {
         if let Ok(rows) = stmt.query_map((), |r| {
             Ok(FileRecord {
                 id: r.get(0)?,
                 path: r.get(1)?,
                 name: r.get(2)?,
-                content: r.get(3)?,
             })
         }) {
             for r in rows.flatten() {
@@ -270,12 +269,12 @@ pub fn all_files(conn: &Connection) -> Vec<FileRecord> {
 pub fn filename_search(conn: &Connection, query: &str, case_sensitive: bool) -> Vec<FileRecord> {
     let (sql, arg) = if case_sensitive {
         (
-            "SELECT id, path, name, content FROM files WHERE path LIKE ? OR name LIKE ?",
+            "SELECT id, path, name FROM files WHERE path LIKE ? OR name LIKE ?",
             format!("%{}%", query),
         )
     } else {
         (
-            "SELECT id, path, name, content FROM files WHERE lower(path) LIKE ? OR lower(name) LIKE ?",
+            "SELECT id, path, name FROM files WHERE lower(path) LIKE ? OR lower(name) LIKE ?",
             format!("%{}%", query.to_lowercase()),
         )
     };
@@ -286,7 +285,6 @@ pub fn filename_search(conn: &Connection, query: &str, case_sensitive: bool) -> 
                 id: r.get(0)?,
                 path: r.get(1)?,
                 name: r.get(2)?,
-                content: r.get(3)?,
             })
         }) {
             for r in rows.flatten() {
